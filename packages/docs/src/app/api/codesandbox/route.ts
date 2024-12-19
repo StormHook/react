@@ -1,41 +1,6 @@
-import fs from 'fs/promises';
-import path from 'path';
+import { readFiles } from "@/docs-components/utils/file-utils";
+import path from "path";
 
-const filePathRegex = /(["'])\/((?!\/)[^"']*\.(?:glb|png|jpg|jpeg|gif|svg|mp4|webm|ogg|mp3|wav))/g
-
-// Function to recursively read files in a directory
-async function readFiles(dir, relativeDir = '') {
-
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  const fileMap = {};
-
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    const relativePath = path.join(relativeDir, entry.name);
-
-    if (entry.isDirectory()) {
-      // Recursively read directories
-      const nestedFiles = await readFiles(fullPath, path.join(relativeDir, entry.name));
-      Object.assign(fileMap, nestedFiles);
-    } else {
-      // Skip .DS_Store files
-      if (entry.name === '.DS_Store') {
-        continue;
-      }
-      // Read the file contents
-      if (entry.name.endsWith('.json')) {
-        // Read and parse JSON files
-        const jsonContent = await fs.readFile(fullPath, 'utf-8');
-        fileMap[relativePath] = { content: JSON.parse(jsonContent) };
-      } else {
-        // Read other files as text
-        const content = await fs.readFile(fullPath, 'utf-8');
-        fileMap[relativePath] = { content };
-      }
-    }
-  }
-  return fileMap;
-}
 
 export async function POST(request: Request) {
   try {
