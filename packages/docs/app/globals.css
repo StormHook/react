@@ -2,6 +2,8 @@
 @import "nextra-theme-docs/style.css";
 @import "tw-animate-css";
 
+@source "../../blocks";
+
 @custom-variant dark (&:is(.dark *));
 
 .demo pre {
